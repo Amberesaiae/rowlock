@@ -10,7 +10,7 @@ Every clean note is exactly one of these (the first one is empty):
 "auto-pay"
 "gift"
 
-The messy note may have extra spaces, a tab, double spaces between words, or curly quotes “ ” around it. Remove all of that and return the matching note from the list, exactly. A note that is empty or only spaces becomes "".
+The messy note may have extra spaces, a tab, double spaces between words, or curly quotes “ ” around it. Remove all of that and return the matching note from the list, exactly. A note that is empty, or holds only spaces or a tab, becomes "" (an empty string). Never copy a value from another column into the note.
 
 Examples, before -> after:
 "“monthly”" -> "monthly"
@@ -18,6 +18,8 @@ Examples, before -> after:
 "paid  by  card" -> "paid by card"
 "gift   " -> "gift"
 "   " -> ""
+"\t" (a tab alone) -> ""
+"" -> ""
 "auto-pay" -> "auto-pay"
 
 Reply with only a JSON array with one object per row, in order, holding the row's id and its clean note:

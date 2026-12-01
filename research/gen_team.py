@@ -1,9 +1,9 @@
 """Writes team.yml for Rowlock.
 
 Run from the repo root:  python3 research/gen_team.py [amount vendor category date note batch sizes] > team.yml
-Defaults: 1 1 1 1 5. Plain text generation only; the fight never runs this file."""
+Defaults: 1 1 1 1 1. Plain text generation only; the fight never runs this file."""
 import sys
-amount_batch, vendor_batch, cat_batch, date_batch, note_batch = (int(x) for x in (sys.argv[1:] or [1, 1, 1, 1, 5]))
+amount_batch, vendor_batch, cat_batch, date_batch, note_batch = (int(x) for x in (sys.argv[1:] or [1, 1, 1, 1, 1]))
 cats = ["groceries", "dining", "transport", "utilities", "rent", "entertainment", "health", "office"]
 out = []
 w = out.append

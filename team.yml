@@ -40,4 +40,4 @@ stages:
   # dates: every row (a clean-date gate was measured slower: its no-op stage echoes full rows)
   - {name: fix_date, type: vote, models: [qwen2.5:3b], column: date, batch: 1, prompt: prompts/date.md}
 
-  - {name: fix_note, type: vote, models: [qwen2.5:3b], column: note, batch: 5, prompt: prompts/note.md}
+  - {name: fix_note, type: vote, models: [qwen2.5:3b], column: note, batch: 1, prompt: prompts/note.md}
