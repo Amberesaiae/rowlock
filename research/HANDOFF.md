@@ -61,6 +61,32 @@ Diff `data/team.clean.csv` against `data/messy.csv` for the fight, and use the s
 - "Rows lost or garbled" high on a stage: the model broke the reply contract. Check `fight-log.jsonl`.
 - Junk kept > 0: check `prompts/junk.md` replies. Dup kept > 0: check the dedup buckets (do both copies share a category?).
 
-## 5. Results so far (cloud, 4-core Xeon, 15 GB, no GPU)
+## 5. Results so far (cloud, 4-core Xeon, 15 GB, no GPU, ~8 tok/s)
 
-See the table at the end of this file. Each run's card is archived under `runs/`.
+Fights (cards in `research/cards/`):
+
+| Card | Team | Seed / rows | Ours | Stock | Δ | Notes |
+|---|---|---|---|---|---|---|
+| 01 | starter (small-batches) | 12345 / 20 | 66.7% | 47.2% | +19.5 | |
+| 02 | Rowlock v1 | 12345 / 20 | 94.4% | 58.3% | +36.1 | 2 cells left unchanged at batch 5 |
+| 03 | Rowlock v2 | 12345 / 20 | **100.0%** | 55.6% | +44.4 | 36/36, 0 broken |
+| 04 | Rowlock v3 | 20261120 / 50 | **97.7%** | 34.1% | +63.6 | DEV ONLY: stock had 2 timeouts on this CPU, and the vendor prompt was edited mid-run. Misses: 1 blanked note (unrecoverable), 1 September→October (fixed since) |
+
+Stage bench (`research/bench_stage.py`: one stage, scored like the referee, against generated datasets):
+
+| Specialist | Data | Result |
+|---|---|---|
+| vendor b1 / b3 | seed 101 | 56/56 / 53/56 |
+| category b1 | seed 101 | 56/56 |
+| date b1 (every row, no gate) | seed 202 | 58/58 |
+| amount b1 | seed 202 | 58/58 |
+| note b5 | seed 202 | 58/58 |
+| date b1 | 168 edge rows (12 of each of 14 rare corruptions, harvested from 300 seeds) | 168/168 |
+
+**Unrecoverable ceiling:** a blanked non-empty note can't be recovered (it's random, and no other cell carries it).
+That's 1.22% of dirty cells over 300 seeds. Expect ~98.8% on an average seed and 100% on seeds without one.
+**Don't try to guess blank notes:** a blank is far more often a genuinely empty note (~30% of rows) than a
+blanked one (~2%), so guessing loses points.
+
+To reproduce a stage bench (Ollama on 127.0.0.1:11434, a run directory with `data/golden.csv` and `data/messy.csv`):
+`python3 research/bench_stage.py prompts/date.md date 1 runs/<run>`.
