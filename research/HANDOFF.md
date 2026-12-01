@@ -71,6 +71,10 @@ Fights (cards in `research/cards/`):
 | 02 | Rowlock v1 | 12345 / 20 | 94.4% | 58.3% | +36.1 | 2 cells left unchanged at batch 5 |
 | 03 | Rowlock v2 | 12345 / 20 | **100.0%** | 55.6% | +44.4 | 36/36, 0 broken |
 | 04 | Rowlock v3 | 20261120 / 50 | **97.7%** | 34.1% | +63.6 | DEV ONLY: stock had 2 timeouts on this CPU, and the vendor prompt was edited mid-run. Misses: 1 blanked note (unrecoverable), 1 September→October (fixed since) |
+| 05 | Rowlock v4 (category dedup buckets) | 777 / 50 | 96.5% | 67.1% | +29.4 | every output cell right, but 3 duplicates kept in a 12-row office bucket. Led to vendor buckets |
+| 06 | Rowlock v5 (vendor dedup buckets) | 777 / 50 | **98.8%** | 69.4% | +29.4 | 85/85 fixed, all columns 100%, 0 dups kept. 1 broken: a typo copy "Calbe Depot" read as Desk Depot (fixed since) |
+
+Dev cards 04–06 ran with `TIMEOUT_SECONDS=300` so stock didn't time out on this CPU. Submit a card made with the defaults.
 
 Stage bench (`research/bench_stage.py`: one stage, scored like the referee, against generated datasets):
 
@@ -82,6 +86,12 @@ Stage bench (`research/bench_stage.py`: one stage, scored like the referee, agai
 | amount b1 | seed 202 | 58/58 |
 | note b5 | seed 202 | 58/58 |
 | date b1 | 168 edge rows (12 of each of 14 rare corruptions, harvested from 300 seeds) | 168/168 |
+| amount b1 | 168 edge rows | 168/168 |
+| vendor b1 / b5 | 168 edge rows | 168/168 / 160/168 (batch 5 bleeds values across rows) |
+| category b1 / b5 | 168 edge rows, vendors clean as in the pipeline | 168/168 / 160/168 |
+| note b1 | 168 edge rows | 156/168, all 12 misses are blanked notes (unrecoverable) |
+| dedup by category / by vendor | 7 datasets, 37 duplicate ids | 15/19 (misses in 10+ row buckets) / 37/37 |
+| vendor typos (adjacent-letter swaps of every vendor) | 93 + 93 fresh | before the confusable-pair rule: 88/93; after: 92/93 and 93/93 |
 
 **Unrecoverable ceiling:** a blanked non-empty note can't be recovered (it's random, and no other cell carries it).
 That's 1.22% of dirty cells over 300 seeds. Expect ~98.8% on an average seed and 100% on seeds without one.
