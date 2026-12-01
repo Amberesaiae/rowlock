@@ -15,6 +15,6 @@ Observed while running the kit in a cloud Linux container (4-core Xeon, 15 GB, n
 5. **Single-model `vote` stages make small models echo the whole row** when nothing needs changing, despite the
    prompt asking for `{id, column}` only. The fixed user message ("Return the corrected rows ... with the same
    keys") wins. It costs output tokens, not accuracy.
-6. **Looked for in Otari and didn't find:** a per-stage view. Usage is per team key only, so you can't see
+6. **To check in the dashboard (not verified yet):** whether Otari can show a per-stage view. The card reports usage per team key only, so from the card you can't see
    which stage of your own team spent the tokens without joining `fight-log.jsonl` yourself.
 7. **What worked well:** the stage table on the card, `runs/` archiving every fight, and `fight.py compare`.
