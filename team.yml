@@ -7,12 +7,8 @@ stages:
   - {name: route_junk, type: route, by: id, to: {"": drop_junk}}
   - {name: drop_junk, type: map, model: qwen2.5:3b, batch: 10, prompt: prompts/junk.md}
 
-  # amount before category: in a swapped row the real amount sits in the category cell
-  - {name: fix_amount, type: vote, models: [qwen2.5:3b], column: amount, batch: 1, prompt: prompts/amount.md}
   - {name: fix_vendor, type: vote, models: [qwen2.5:3b], column: vendor, batch: 1, prompt: prompts/vendor.md}
-  # category is a pure function of the vendor
-  - {name: fix_category, type: vote, models: [qwen2.5:3b], column: category, batch: 1, prompt: prompts/category.md}
-
+  # dedup right after vendor (it only needs clean vendors), so later stages skip the copies.
   # copies of an id share their cleaned vendor, so they meet in one tiny bucket (about 2 rows);
   # plain code keeps one copy. Category buckets (10+ rows) missed 4 of 19 duplicates in our bench.
   - name: route_dedup
@@ -83,6 +79,11 @@ stages:
   - {name: dedup_29, type: map, model: qwen2.5:3b, batch: 30, prompt: prompts/dedup.md}  # Print Hub
   - {name: dedup_30, type: map, model: qwen2.5:3b, batch: 30, prompt: prompts/dedup.md}  # Cable Depot
   - {name: dedup_other, type: map, model: qwen2.5:3b, batch: 30, prompt: prompts/dedup.md}
+
+  # amount before category: in a swapped row the real amount sits in the category cell
+  - {name: fix_amount, type: vote, models: [qwen2.5:3b], column: amount, batch: 1, prompt: prompts/amount.md}
+  # category is a pure function of the vendor
+  - {name: fix_category, type: vote, models: [qwen2.5:3b], column: category, batch: 1, prompt: prompts/category.md}
 
   # dates: every row (a clean-date gate was measured slower: its no-op stage echoes full rows)
   - {name: fix_date, type: vote, models: [qwen2.5:3b], column: date, batch: 1, prompt: prompts/date.md}
