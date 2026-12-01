@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rowlock video frames</title>
+<style>
+  :root {
+    --bg: #0f1216;
+    --panel: #161a20;
+    --line: #2a313b;
+    --text: #e9edf2;
+    --text-2: #9aa3ad;
+    --text-3: #6c7580;
+    --rowlock: #338ced;   /* categorical slot 1 (validated dark) */
+    --stock: #e76624;     /* categorical slot 2 (validated dark) */
+    --bad: #eb6263;
+    --code: #c9d1d9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #000; font-family: Inter, sans-serif; color: var(--text); }
+  .frame {
+    width: 1920px; height: 1080px; background: var(--bg); position: relative;
+    overflow: hidden; padding: 96px 120px; margin-bottom: 40px;
+  }
+  .kicker { font: 600 22px/1 "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--rowlock); }
+  h1 { font: 700 64px/1.1 "Inter Display", Inter, sans-serif; letter-spacing: -.02em; margin-top: 18px; }
+  h1 em { font-style: normal; color: var(--rowlock); }
+  .sub { font-size: 28px; line-height: 1.4; color: var(--text-2); margin-top: 18px; max-width: 1500px; }
+  .foot { position: absolute; left: 120px; right: 120px; bottom: 56px; font: 400 20px/1.4 "JetBrains Mono", monospace; color: var(--text-3); display: flex; justify-content: space-between; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: Inter, sans-serif; }
+  svg .mono { font-family: "JetBrains Mono", monospace; }
+
+  /* ---------- title ---------- */
+  .title { display: flex; flex-direction: column; justify-content: center; }
+  .title .name { font: 800 200px/0.95 "Inter Display", Inter, sans-serif; letter-spacing: -.04em; }
+  .title .tag { font: 500 48px/1.2 Inter, sans-serif; color: var(--text-2); margin-top: 28px; }
+  .title .tag b { color: var(--text); font-weight: 600; }
+  .title .meta { margin-top: 64px; display: flex; gap: 20px; flex-wrap: wrap; }
+  .chip { font: 500 24px/1 "JetBrains Mono", monospace; color: var(--text-2); border: 1px solid var(--line); border-radius: 999px; padding: 14px 22px; }
+  .title .motif { position: absolute; right: 120px; top: 50%; transform: translateY(-50%); width: 620px; }
+
+  /* ---------- results ---------- */
+  .results { display: grid; grid-template-columns: 560px 1fr; gap: 80px; margin-top: 56px; align-items: start; }
+  .hero .big { font: 800 150px/1 "Inter Display", Inter, sans-serif; letter-spacing: -.03em; color: var(--rowlock); }
+  .hero .vs { font: 600 40px/1.2 Inter, sans-serif; color: var(--text-2); margin-top: 14px; }
+  .hero .vs b { color: var(--stock); }
+  .facts { margin-top: 48px; display: grid; gap: 18px; }
+  .fact { display: flex; justify-content: space-between; font-size: 26px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .fact span:first-child { color: var(--text-2); }
+  .fact span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .legend { display: flex; gap: 36px; font-size: 24px; color: var(--text-2); margin-bottom: 18px; }
+  .legend i { display: inline-block; width: 20px; height: 20px; border-radius: 4px; vertical-align: -3px; margin-right: 10px; }
+
+  /* ---------- decisions ---------- */
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin-top: 64px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 40px 40px 36px; min-height: 560px; display: flex; flex-direction: column; }
+  .tile .what { font: 600 22px/1 "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+  .tile h3 { font: 700 38px/1.2 "Inter Display", Inter, sans-serif; margin-top: 18px; }
+  .tile .ba { display: flex; align-items: baseline; gap: 22px; margin-top: 44px; font-variant-numeric: tabular-nums; }
+  .tile .before { font: 600 56px/1 "Inter Display", Inter, sans-serif; color: var(--text-3); text-decoration: line-through; text-decoration-thickness: 3px; }
+  .tile .arrow { font-size: 44px; color: var(--text-3); }
+  .tile .after { font: 800 84px/1 "Inter Display", Inter, sans-serif; color: var(--rowlock); }
+  .tile .unit { font-size: 24px; color: var(--text-2); margin-top: 14px; }
+  .tile p { font-size: 25px; line-height: 1.45; color: var(--text-2); margin-top: auto; }
+  .tile .src { font: 400 18px/1.4 "JetBrains Mono", monospace; color: var(--text-3); margin-top: 22px; }
+</style>
+</head>
+<body>
+
+<!-- ============ 1. TITLE ============ -->
+<section class="frame title" id="f1-title">
+  <div class="kicker">Otari Fight Night · Jam Sesh #1</div>
+  <div class="name" style="margin-top:28px">Rowlock</div>
+  <div class="tag">One row at a time, <b>every column locked.</b></div>
+  <div class="meta">
+    <span class="chip">qwen2.5:3b · 1.93 GB</span>
+    <span class="chip">Ollama behind Otari</span>
+    <span class="chip">100% local</span>
+  </div>
+  <!-- motif: one messy row, each cell locked to its own specialist -->
+  <svg class="motif" viewBox="0 0 620 420" role="img" aria-label="One row of five cells, each cell owned by its own specialist">
+    <defs>
+      <marker id="t-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#338ced"/></marker>
+    </defs>
+    <g class="mono" font-size="17">
+      <!-- row of cells -->
+      <g fill="#161a20" stroke="#2a313b" stroke-width="2">
+        <rect x="0" y="40" width="116" height="64" rx="8"/><rect x="126" y="40" width="116" height="64" rx="8"/>
+        <rect x="252" y="40" width="116" height="64" rx="8"/><rect x="378" y="40" width="116" height="64" rx="8"/>
+        <rect x="504" y="40" width="116" height="64" rx="8"/>
+      </g>
+      <g fill="#9aa3ad" text-anchor="middle">
+        <text x="58" y="79">3/14/26</text><text x="184" y="79">TACO LANE</text><text x="310" y="79">$1,020.00</text>
+        <text x="436" y="79">eating out</text><text x="562" y="79">“gift”</text>
+      </g>
+      <g fill="#6c7580" text-anchor="middle" font-size="14">
+        <text x="58" y="26">date</text><text x="184" y="26">vendor</text><text x="310" y="26">amount</text><text x="436" y="26">category</text><text x="562" y="26">note</text>
+      </g>
+      <!-- lock lines -->
+      <g stroke="#338ced" stroke-width="2.5" marker-end="url(#t-arr)">
+        <line x1="58" y1="110" x2="58" y2="226"/><line x1="184" y1="110" x2="184" y2="226"/><line x1="310" y1="110" x2="310" y2="226"/>
+        <line x1="436" y1="110" x2="436" y2="226"/><line x1="562" y1="110" x2="562" y2="226"/>
+      </g>
+      <!-- specialists -->
+      <g fill="#0f1216" stroke="#338ced" stroke-width="2.5">
+        <rect x="8" y="236" width="100" height="56" rx="28"/><rect x="134" y="236" width="100" height="56" rx="28"/><rect x="260" y="236" width="100" height="56" rx="28"/>
+        <rect x="386" y="236" width="100" height="56" rx="28"/><rect x="512" y="236" width="100" height="56" rx="28"/>
+      </g>
+      <g fill="#e9edf2" text-anchor="middle" font-size="15">
+        <text x="58" y="270">fix date</text><text x="184" y="270">fix vendor</text><text x="310" y="270">fix amount</text><text x="436" y="270">fix category</text><text x="562" y="270">fix note</text>
+      </g>
+      <g fill="#e9edf2" text-anchor="middle">
+        <text x="58" y="350">2026-03-14</text><text x="184" y="350">Taco Lane</text><text x="310" y="350">1020.00</text><text x="436" y="350">dining</text><text x="562" y="350">gift</text>
+      </g>
+      <text x="310" y="404" fill="#6c7580" text-anchor="middle" font-size="15">each small model may change only its own column</text>
+    </g>
+  </svg>
+  <div class="foot"><span>github.com/Amberesaiae/rowlock</span><span>team.yml + prompts, no code</span></div>
+</section>
+
+<!-- ============ 2. WHO DECIDES ============ -->
+<section class="frame" id="f2-who-decides">
+  <div class="kicker">The trap</div>
+  <h1>Don't ask a 3B model to <em>judge</em>. Ask it to <em>fix one thing</em>.</h1>
+  <svg viewBox="0 0 1680 620" style="margin-top:56px" role="img" aria-label="Three teams compared: stock gives one model everything, the losing triage team lets a model decide which rows skip fixing, Rowlock lets plain code decide and gives each model one column">
+    <defs>
+      <marker id="w-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa3ad"/></marker>
+      <marker id="w-arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#338ced"/></marker>
+      <marker id="w-arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#eb6263"/></marker>
+    </defs>
+    <!-- lane labels -->
+    <g font-size="26" font-weight="700" fill="#e9edf2">
+      <text x="0" y="78">Stock team</text><text x="0" y="288">Kit's losing team</text><text x="0" y="498">Rowlock</text>
+    </g>
+    <g font-size="19" fill="#9aa3ad">
+      <text x="0" y="110">the baseline</text><text x="0" y="320">"the hackathon in one card"</text><text x="0" y="530">plain code decides</text>
+    </g>
+    <g class="mono" font-size="20" text-anchor="middle">
+      <!-- lane 1: stock -->
+      <rect x="330" y="40" width="200" height="76" rx="12" fill="#161a20" stroke="#2a313b" stroke-width="2"/><text x="430" y="86" fill="#9aa3ad">messy rows</text>
+      <line x1="530" y1="78" x2="640" y2="78" stroke="#9aa3ad" stroke-width="2" marker-end="url(#w-arr)"/>
+      <rect x="650" y="40" width="400" height="76" rx="12" fill="#161a20" stroke="#e76624" stroke-width="2.5"/>
+      <text x="850" y="72" fill="#e9edf2">one model, every column</text><text x="850" y="100" fill="#9aa3ad" font-size="17">10 rows per request</text>
+      <line x1="1050" y1="78" x2="1160" y2="78" stroke="#9aa3ad" stroke-width="2" marker-end="url(#w-arr)"/>
+      <rect x="1170" y="40" width="220" height="76" rx="12" fill="#161a20" stroke="#e76624" stroke-width="2.5"/><text x="1280" y="86" fill="#e9edf2">re-check all</text>
+      <text x="1480" y="72" fill="#e76624" font-size="22" font-weight="700" text-anchor="start">30.9%</text>
+      <text x="1480" y="100" fill="#9aa3ad" font-size="17" text-anchor="start">20 clean cells broken</text>
+
+      <!-- lane 2: triage -->
+      <rect x="330" y="250" width="200" height="76" rx="12" fill="#161a20" stroke="#2a313b" stroke-width="2"/><text x="430" y="296" fill="#9aa3ad">messy rows</text>
+      <line x1="530" y1="288" x2="640" y2="288" stroke="#9aa3ad" stroke-width="2" marker-end="url(#w-arr)"/>
+      <rect x="650" y="250" width="400" height="76" rx="12" fill="#161a20" stroke="#e76624" stroke-width="2.5"/>
+      <text x="850" y="282" fill="#e9edf2">model judges: dirty or ok?</text><text x="850" y="310" fill="#9aa3ad" font-size="17">15 rows per request</text>
+      <line x1="1050" y1="270" x2="1160" y2="270" stroke="#9aa3ad" stroke-width="2" marker-end="url(#w-arr)"/>
+      <text x="1105" y="258" fill="#9aa3ad" font-size="16">dirty</text>
+      <rect x="1170" y="236" width="220" height="56" rx="12" fill="#161a20" stroke="#e76624" stroke-width="2.5"/><text x="1280" y="271" fill="#e9edf2">cleaners</text>
+      <path d="M1050,306 C1100,306 1100,352 1160,352" fill="none" stroke="#eb6263" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#w-arr-r)"/>
+      <text x="1105" y="372" fill="#eb6263" font-size="16">"ok"</text>
+      <text x="1170" y="358" fill="#eb6263" font-size="18" text-anchor="start">dirty rows skip every fix</text>
+      <text x="1480" y="282" fill="#e76624" font-size="22" font-weight="700" text-anchor="start">28.4%</text>
+      <text x="1480" y="310" fill="#9aa3ad" font-size="17" text-anchor="start">lost to stock's 42.0%</text>
+
+      <!-- lane 3: rowlock -->
+      <rect x="330" y="460" width="200" height="76" rx="12" fill="#161a20" stroke="#2a313b" stroke-width="2"/><text x="430" y="506" fill="#9aa3ad">messy rows</text>
+      <line x1="530" y1="498" x2="640" y2="498" stroke="#338ced" stroke-width="2" marker-end="url(#w-arr-b)"/>
+      <rect x="650" y="460" width="400" height="76" rx="12" fill="none" stroke="#338ced" stroke-width="2.5" stroke-dasharray="10 7"/>
+      <text x="850" y="492" fill="#e9edf2">plain code: empty id? same id?</text><text x="850" y="520" fill="#9aa3ad" font-size="17">junk and duplicates, no model judgement</text>
+      <line x1="1050" y1="498" x2="1160" y2="498" stroke="#338ced" stroke-width="2" marker-end="url(#w-arr-b)"/>
+      <rect x="1170" y="460" width="220" height="76" rx="12" fill="#338ced" fill-opacity=".14" stroke="#338ced" stroke-width="2.5"/>
+      <text x="1280" y="492" fill="#e9edf2">5 specialists</text><text x="1280" y="520" fill="#9aa3ad" font-size="17">1 column, 1 row each</text>
+      <text x="1480" y="492" fill="#338ced" font-size="22" font-weight="700" text-anchor="start">100.0%</text>
+      <text x="1480" y="520" fill="#9aa3ad" font-size="17" text-anchor="start">0 clean cells broken</text>
+    </g>
+    <line x1="0" y1="190" x2="1680" y2="190" stroke="#2a313b" stroke-width="1.5"/>
+    <line x1="0" y1="400" x2="1680" y2="400" stroke="#2a313b" stroke-width="1.5"/>
+  </svg>
+  <div class="foot"><span>stock &amp; Rowlock: submission card, seed 12345, 50 rows · triage: teams/triage-and-route.yml, seed 20261120</span><span>2 / 5</span></div>
+</section>
+
+<!-- ============ 3. PIPELINE ============ -->
+<section class="frame" id="f3-pipeline">
+  <div class="kicker">The pipeline · team.yml</div>
+  <h1>Plain code routes. Each small model fixes <em>one column</em>.</h1>
+  <svg viewBox="0 0 1680 640" style="margin-top:44px" role="img" aria-label="Rowlock pipeline: plain code drops junk rows by empty id; a vendor specialist cleans names; rows are bucketed by vendor so duplicate copies meet and plain code keeps one; then amount, category, date and note specialists each fix one column, one row per request">
+    <defs>
+      <marker id="p-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa3ad"/></marker>
+    </defs>
+    <!-- legend -->
+    <g font-size="20" fill="#9aa3ad">
+      <rect x="0" y="0" width="44" height="28" rx="6" fill="none" stroke="#e9edf2" stroke-width="2" stroke-dasharray="7 5"/><text x="58" y="21">plain code (route on exact values)</text>
+      <rect x="470" y="0" width="44" height="28" rx="6" fill="#338ced" fill-opacity=".14" stroke="#338ced" stroke-width="2.5"/><text x="528" y="21">small model, locked to one column, 1 row per request</text>
+    </g>
+
+    <g class="mono" text-anchor="middle">
+      <!-- row 1 -->
+      <rect x="0" y="90" width="190" height="96" rx="14" fill="#161a20" stroke="#2a313b" stroke-width="2"/>
+      <text x="95" y="132" font-size="21" fill="#e9edf2">messy.csv</text><text x="95" y="160" font-size="16" fill="#9aa3ad">~58 rows</text>
+      <line x1="190" y1="138" x2="262" y2="138" stroke="#9aa3ad" stroke-width="2" marker-end="url(#p-arr)"/>
+
+      <rect x="272" y="90" width="250" height="96" rx="14" fill="none" stroke="#e9edf2" stroke-width="2" stroke-dasharray="9 6"/>
+      <text x="397" y="130" font-size="21" fill="#e9edf2">route by id</text><text x="397" y="158" font-size="16" fill="#9aa3ad">empty id = junk → drop</text>
+      <line x1="522" y1="138" x2="594" y2="138" stroke="#9aa3ad" stroke-width="2" marker-end="url(#p-arr)"/>
+
+      <rect x="604" y="90" width="250" height="96" rx="14" fill="#338ced" fill-opacity=".14" stroke="#338ced" stroke-width="2.5"/>
+      <text x="729" y="130" font-size="21" fill="#e9edf2">fix vendor</text><text x="729" y="158" font-size="16" fill="#9aa3ad">nearest of 31 names</text>
+      <line x1="854" y1="138" x2="926" y2="138" stroke="#9aa3ad" stroke-width="2" marker-end="url(#p-arr)"/>
+
+      <rect x="936" y="90" width="300" height="96" rx="14" fill="none" stroke="#e9edf2" stroke-width="2" stroke-dasharray="9 6"/>
+      <text x="1086" y="130" font-size="21" fill="#e9edf2">route by vendor</text><text x="1086" y="158" font-size="16" fill="#9aa3ad">31 buckets of ~2 rows</text>
+      <line x1="1236" y1="138" x2="1308" y2="138" stroke="#9aa3ad" stroke-width="2" marker-end="url(#p-arr)"/>
+
+      <rect x="1318" y="90" width="362" height="96" rx="14" fill="#338ced" fill-opacity=".14" stroke="#338ced" stroke-width="2.5"/>
+      <text x="1499" y="130" font-size="21" fill="#e9edf2">dedup × 31</text><text x="1499" y="158" font-size="16" fill="#9aa3ad">flag every repeated id</text>
+
+      <!-- turn down -->
+      <path d="M1499,186 L1499,250 L95,250 L95,316" fill="none" stroke="#9aa3ad" stroke-width="2" marker-end="url(#p-arr)"/>
+      <text x="797" y="238" font-size="17" fill="#9aa3ad">referee's own rule keeps exactly one copy of each id</text>
+
+      <!-- row 2 -->
+      <rect x="0" y="326" width="300" height="96" rx="14" fill="#338ced" fill-opacity=".14" stroke="#338ced" stroke-width="2.5"/>
+      <text x="150" y="366" font-size="21" fill="#e9edf2">fix amount</text><text x="150" y="394" font-size="16" fill="#9aa3ad">$1,020.00 → 1020.00</text>
+      <line x1="300" y1="374" x2="372" y2="374" stroke="#9aa3ad" stroke-width="2" marker-end="url(#p-arr)"/>
+
+      <rect x="382" y="326" width="300" height="96" rx="14" fill="#338ced" fill-opacity=".14" stroke="#338ced" stroke-width="2.5"/>
+      <text x="532" y="366" font-size="21" fill="#e9edf2">fix category</text><text x="532" y="394" font-size="16" fill="#9aa3ad">looked up from vendor</text>
+      <line x1="682" y1="374" x2="754" y2="374" stroke="#9aa3ad" stroke-width="2" marker-end="url(#p-arr)"/>
+
+      <rect x="764" y="326" width="300" height="96" rx="14" fill="#338ced" fill-opacity=".14" stroke="#338ced" stroke-width="2.5"/>
+      <text x="914" y="366" font-size="21" fill="#e9edf2">fix date</text><text x="914" y="394" font-size="16" fill="#9aa3ad">7 formats → YYYY-MM-DD</text>
+      <line x1="1064" y1="374" x2="1136" y2="374" stroke="#9aa3ad" stroke-width="2" marker-end="url(#p-arr)"/>
+
+      <rect x="1146" y="326" width="250" height="96" rx="14" fill="#338ced" fill-opacity=".14" stroke="#338ced" stroke-width="2.5"/>
+      <text x="1271" y="366" font-size="21" fill="#e9edf2">fix note</text><text x="1271" y="394" font-size="16" fill="#9aa3ad">8 known notes</text>
+      <line x1="1396" y1="374" x2="1468" y2="374" stroke="#9aa3ad" stroke-width="2" marker-end="url(#p-arr)"/>
+
+      <rect x="1478" y="326" width="202" height="96" rx="14" fill="#161a20" stroke="#2a313b" stroke-width="2"/>
+      <text x="1579" y="368" font-size="21" fill="#e9edf2">clean.csv</text><text x="1579" y="396" font-size="16" fill="#9aa3ad">~50 rows</text>
+    </g>
+
+    <!-- why the order -->
+    <g font-size="21" fill="#9aa3ad">
+      <line x1="0" y1="490" x2="1680" y2="490" stroke="#2a313b" stroke-width="1.5"/>
+      <text x="0" y="540"><tspan fill="#e9edf2" font-weight="600">Order protects evidence.</tspan> Amount runs before category: in a swapped row, the real amount sits in the category cell.</text>
+      <text x="0" y="582"><tspan fill="#e9edf2" font-weight="600">Category = f(vendor).</tspan> Every vendor has one fixed category, so the messy category word is never read.</text>
+      <text x="0" y="624"><tspan fill="#e9edf2" font-weight="600">Each fix is a vote stage with one model:</tspan> the referee only takes that column from the reply.</text>
+    </g>
+  </svg>
+  <div class="foot"><span>research/gen_team.py → team.yml · 40 stages · one model</span><span>3 / 5</span></div>
+</section>
+
+<!-- ============ 4. RESULTS ============ -->
+<section class="frame" id="f4-results">
+  <div class="kicker">The fight card · seed 12345 · 50 rows · preset medium</div>
+  <h1>Every dirty cell fixed. No clean cell broken.</h1>
+  <div class="results">
+    <div class="hero">
+      <div class="big">100.0%</div>
+      <div class="vs">net repair vs stock's <b>30.9%</b></div>
+      <div class="facts">
+        <div class="fact"><span>Dirty cells fixed</span><span>81 / 81 &nbsp;vs&nbsp; 45 / 81</span></div>
+        <div class="fact"><span>Clean cells broken</span><span>0 &nbsp;vs&nbsp; 20</span></div>
+        <div class="fact"><span>Junk rows kept</span><span>0 &nbsp;vs&nbsp; 2</span></div>
+        <div class="fact"><span>Model weights</span><span>1.93 GB, same model</span></div>
+        <div class="fact"><span>check-card</span><span style="color:#338ced">PASS</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="legend"><span><i style="background:#338ced"></i>Rowlock</span><span><i style="background:#e76624"></i>Stock team</span></div>
+      <svg viewBox="0 0 900 560" role="img" aria-label="Repair rate per column. Rowlock 100 percent on date, vendor, amount, category and note. Stock: date 80, vendor 23.5, amount 76.9, category 42.9, note 100.">
+        <!-- axis grid: x from 160 to 860 = 0..100% -->
+        <g stroke="#2a313b" stroke-width="1">
+          <line x1="160" y1="20" x2="160" y2="520"/><line x1="335" y1="20" x2="335" y2="520"/><line x1="510" y1="20" x2="510" y2="520"/>
+          <line x1="685" y1="20" x2="685" y2="520"/><line x1="860" y1="20" x2="860" y2="520"/>
+        </g>
+        <g font-size="17" fill="#6c7580" text-anchor="middle" class="mono">
+          <text x="160" y="550">0%</text><text x="335" y="550">25%</text><text x="510" y="550">50%</text><text x="685" y="550">75%</text><text x="860" y="550">100%</text>
+        </g>
+        <g font-size="24" fill="#e9edf2" text-anchor="end">
+          <text x="140" y="74">date</text><text x="140" y="174">vendor</text><text x="140" y="274">amount</text><text x="140" y="374">category</text><text x="140" y="474">note</text>
+        </g>
+        <!-- bars: height 30, 2px gap, rowlock above stock; rounded data-end only -->
+        <g>
+          <!-- date -->
+          <path d="M160,36 h696 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-696 z" fill="#338ced"/>
+          <path d="M160,68 h556 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-556 z" fill="#e76624"/>
+          <!-- vendor 23.5 -> 164.5 -->
+          <path d="M160,136 h696 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-696 z" fill="#338ced"/>
+          <path d="M160,168 h160.5 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-160.5 z" fill="#e76624"/>
+          <!-- amount 76.9 -> 538.3 -->
+          <path d="M160,236 h696 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-696 z" fill="#338ced"/>
+          <path d="M160,268 h534.3 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-534.3 z" fill="#e76624"/>
+          <!-- category 42.9 -> 300.3 -->
+          <path d="M160,336 h696 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-696 z" fill="#338ced"/>
+          <path d="M160,368 h296.3 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-296.3 z" fill="#e76624"/>
+          <!-- note 100 / 100 -->
+          <path d="M160,436 h696 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-696 z" fill="#338ced"/>
+          <path d="M160,468 h696 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-696 z" fill="#e76624"/>
+        </g>
+        <!-- selective direct labels: stock values where they fall short -->
+        <g font-size="19" fill="#e9edf2" class="mono">
+          <text x="730" y="90">80.0%</text><text x="335" y="190">23.5%</text><text x="708" y="290">76.9%</text><text x="470" y="390">42.9%</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="foot"><span>research/cards/09-SUBMISSION-upstream-seed12345-rows50.md · made from a clean upstream clone, default settings</span><span>4 / 5</span></div>
+</section>
+
+<!-- ============ 5. DECISIONS ============ -->
+<section class="frame" id="f5-decisions">
+  <div class="kicker">The log shows each stage mattered</div>
+  <h1>Three decisions, each <em>measured</em> before it stayed.</h1>
+  <div class="tiles">
+    <div class="tile">
+      <div class="what">Batch size</div>
+      <h3>One row per request</h3>
+      <div class="ba"><span class="before">94.4%</span><span class="arrow">→</span><span class="after">100%</span></div>
+      <div class="unit">net repair, same seed</div>
+      <p>At 5 rows a request the 3B model left cells unfixed (an ALL-CAPS name, a synonym), and in our bench it even copied values between rows.</p>
+      <div class="src">cards 02 → 03 · seed 12345, 20 rows</div>
+    </div>
+    <div class="tile">
+      <div class="what">Dedup buckets</div>
+      <h3>By vendor, not category</h3>
+      <div class="ba"><span class="before">3</span><span class="arrow">→</span><span class="after">0</span></div>
+      <div class="unit">duplicates kept, same seed</div>
+      <p>A 12-row category bucket hid repeated ids from the model. Vendor buckets of ~2 rows caught 37 of 37 duplicates in our bench.</p>
+      <div class="src">cards 05 → 06 · seed 777, 50 rows</div>
+    </div>
+    <div class="tile">
+      <div class="what">Tried and dropped</div>
+      <h3>A clean-date gate</h3>
+      <div class="ba"><span class="before">53.3 s</span><span class="arrow">vs</span><span class="after" style="font-size:64px">52.3 s</span></div>
+      <div class="unit">no-op for 8 rows vs fixing 12 dates</div>
+      <p>Skipping clean dates needed a pass-through stage, and the model echoed whole rows in it. It cost more than it saved, so it's gone.</p>
+      <div class="src">card 03 · seed 12345, 20 rows</div>
+    </div>
+  </div>
+  <div class="foot"><span>every number above is on a fight card in research/cards/</span><span>5 / 5</span></div>
+</section>
+
+</body>
+</html>
