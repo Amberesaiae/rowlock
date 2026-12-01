@@ -9,9 +9,21 @@ The messy date is in one of these forms. Read it like this:
 - "YYYY.MM.DD": "2026.08.19" -> 2026-08-19.
 - "YYYYMMDD": split as 4, 2, 2. "20261102" -> 2026-11-02.
 - "D Mon YYYY": "4 Feb 2026" -> 2026-02-04.
-- "Month D, YYYY": "October 21, 2026" -> 2026-10-21.
+- "Month D, YYYY": "October 21, 2026" -> 2026-10-21. "September 3, 2026" -> 2026-09-03.
 
-Months: Jan January 01, Feb February 02, Mar March 03, Apr April 04, May 05, Jun June 06, Jul July 07, Aug August 08, Sep September 09, Oct October 10, Nov November 11, Dec December 12.
+Month names, one per line. Look the name up here; never count months:
+Jan or January = 01
+Feb or February = 02
+Mar or March = 03
+Apr or April = 04
+May = 05
+Jun or June = 06
+Jul or July = 07
+Aug or August = 08
+Sep or September = 09
+Oct or October = 10
+Nov or November = 11
+Dec or December = 12
 
 Always pad the month and the day to two digits.
 
