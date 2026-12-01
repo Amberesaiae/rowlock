@@ -15,6 +15,16 @@ Observed while running the kit in a cloud Linux container (4-core Xeon, 15 GB, n
 5. **Single-model `vote` stages make small models echo the whole row** when nothing needs changing, despite the
    prompt asking for `{id, column}` only. The fixed user message ("Return the corrected rows ... with the same
    keys") wins. It costs output tokens, not accuracy.
-6. **To check in the dashboard (not verified yet):** whether Otari can show a per-stage view. The card reports usage per team key only, so from the card you can't see
-   which stage of your own team spent the tokens without joining `fight-log.jsonl` yourself.
+6. **Per-stage usage (verified, see `research/OTARI-OBSERVATIONS.md`):** Otari 0.54.0 can tag requests (a `metadata`
+   body field or `Otari-Tags` header) and group usage by tag (`/api/v1/usage/summary?group_by_tag=...`), but the referee
+   sends no tags and entrants may not change it. So the dashboard can't split a 40-stage team's usage by stage, and
+   all usage rows have `tags=null`. The per-request log (`GET /api/v1/usage`, with tokens and `latency_ms`) exists,
+   and the dashboard shows every request as its own one-step session.
+6b. **Timeouts look like successes in Otari:** two stock requests the referee abandoned at 120 s (ReadTimeout) are
+   logged by Otari as `success` (at 130 s and 156 s, with tokens). Otari's error count stayed 0.
+6c. **Log noise:** the models.dev catalog fetch fails every minute when offline (about 430 times each for v1 and v2
+   in roughly 7 hours).
+6d. **check-card vs "Use this template":** a repo made from the template has its own history, so cards made in it
+   record a referee commit that isn't on upstream main, and `check-card` fails, although the files are identical
+   (`research/AUDIT.md`).
 7. **What worked well:** the stage table on the card, `runs/` archiving every fight, and `fight.py compare`.
