@@ -21,7 +21,8 @@ decide, and asks each model only one narrow question it can answer.
 
 - **Plain code decides what it can.** An empty id is junk (`route by: id`). Copies of an id are duplicates:
   the dedup stage flags *every* copy, and the referee's own rule keeps exactly one. Rows are bucketed by
-  cleaned category so the copies of an id meet in one small batch.
+  cleaned vendor (31 buckets of about 2 rows), so the copies of an id meet in a tiny batch. Category buckets of
+  10+ rows let the model miss 4 of 19 duplicates in our bench; vendor buckets caught 37 of 37.
 - **Each model fixes one column, on one row.** Amount, vendor, category, date and note are separate `vote` stages
   with a single model, so a stage can change only its own column and can't break the others. Each prompt
   carries the generator's public knowledge: the 31 vendors, the vendor → category table, the 7 date formats and
@@ -33,6 +34,7 @@ decide, and asks each model only one narrow question it can answer.
 
 What made the difference, measured: one row per request. At five rows per request the vendor and category
 specialists bled values across rows (160/168 on our edge-case set); at one row they scored 168/168.
+Also measured: a confusable-name rule for typo'd vendors (Cable/Desk Depot) took typo repair from 88/93 to 93/93 on a fresh set.
 Measured and dropped: a clean-date gate (its no-op stage cost more than fixing every date) and batching for speed.
 
 ## 3. Feedback (the friction log)

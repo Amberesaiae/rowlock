@@ -38,6 +38,12 @@ Gotchas we hit, worth a line each in the friction log:
 
 ## 3. What to run (the stress test)
 
+**Before anything:** `git pull` and confirm `team.yml` matches `python3 research/gen_team.py`. Make the submission
+card with the default `.env` (`TIMEOUT_SECONDS=120`) on a machine where stock shows 0 failed requests, then run
+`make check-card CARD=fight-card.json`. It must PASS. **Never edit a prompt while a fight is running:** prompts are
+read when each stage first runs, but the team sha is taken at start.
+
+
 Use the same seeds for every variant, so the comparisons are paired.
 
 1. **Scored card:** `SEED=12345 ROWS=50 make fight`, then copy `fight-card.md` into `SUBMISSION.md` §1.
