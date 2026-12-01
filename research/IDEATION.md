@@ -178,3 +178,20 @@ Each rung is one change, 3 seeds at `ROWS=20`, then 6 seeds at `ROWS=50` for the
 2. **Which machine fights**, and its one-line RAM/GPU description for DoraHacks.
 3. **The date gate** (idea B): yes, or keep the date specialist on all rows for a plainer story?
 4. Video voice and DoraHacks submission remain owner-only.
+
+## 9. Lessons borrowed from OCRia-nano-1 (LlamaIndex, Nov 2026)
+
+OCRia-nano-1 is an 8.1M-parameter document parser that runs on CPUs. It's a pipeline of seven tiny
+specialist models orchestrated by plain code (LiteParse), and it reaches about two-thirds of its 4B
+teacher's score at 1/500th of the size. It can't be used in the jam itself (it isn't an Ollama tag, and our
+input is text, not scans). Its technical report is a model for how to build and *argue for* a small pipeline:
+
+| OCRia practice | What it means for Rowlock |
+|---|---|
+| Plain code extracts what is already there; OCR runs only on pages that lack a usable text layer | Deterministic routes first: junk by empty id, clean dates by exact value. A model sees only what plain code can't settle. |
+| Seven single-job models plus a 39k-param router; no generalist | One column per stage. A tiny router decides, the specialists act. |
+| Additive ablation (text layer → +OCR → +LayoutNet) with a 95% bootstrap CI per step | Our architecture story: add stages one at a time over ≥6 seeds and report each stage's delta with an interval. This is exactly the 25-point criterion ("a stage only counts if the log shows it changed the result"). |
+| They find which parts are capacity-bound (Latin recognizer) and which aren't (detector, LayoutNet: 18× smaller at no cost) | Test a smaller model (`qwen2.5:1.5b`, ~1 GB) on the lookup columns (vendor, category, note, dedup) and keep 3B only where it measurably matters (date, amount). That's a pound-for-pound win if it holds. |
+| Spend saved capacity on speed: shipped the slim recognizer (−0.3 pts, 14× faster) | Accept a ≤0.5-pt loss if it buys a large cut in seconds. Pick operating points on a repair-vs-seconds frontier, not on repair alone. |
+| Training labels kept only where two independent readers agree | If one column stays weak, a two-model vote on that column alone (not on every column). |
+| A heuristic is kept only when the model agrees (heuristic-table filter, +1.2) | Gates should be exact. Where a gate would leak (whitespace-stripped vendor/category/note), let the specialist see every row. |
