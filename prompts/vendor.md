@@ -58,6 +58,7 @@ Examples, before -> after:
 "SUNRISE DINER" -> "Sunrise Diner"
 "clear vision optics" -> "Clear Vision Optics"
 "Cabel Depot" -> "Cable Depot"
+"Noodl eHouse" -> "Noodle House" (a letter swapped with the space)
 "DESK DPEOT" -> "Desk Depot"
 "Metro Gsa" -> "Metro Gas"
 "Print Hub" -> "Print Hub"
