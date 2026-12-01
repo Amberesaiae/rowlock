@@ -33,7 +33,7 @@ Desk Depot
 Print Hub
 Cable Depot
 
-The messy vendor may be in the wrong case (UPPER, lower, or sWAPPED), have extra spaces or a tab, or have two neighbouring letters swapped. Find the one name from the list it is, and copy that name exactly, letter for letter.
+The messy vendor may be in the wrong case (UPPER, lower, or sWAPPED), have extra spaces or a tab, or have two neighbouring letters swapped. Find the one name from the list it is, and copy that name exactly, letter for letter. Your answer must be written exactly as it appears in the list: never return the messy spelling or casing unchanged.
 
 Examples, before -> after:
 "TACO LANE" -> "Taco Lane"
