@@ -9,6 +9,7 @@ This folder is the Phase 1 research set, pushed 2026-12-01. The submission itsel
 | File | What it is |
 |---|---|
 | `PLAN.md` | The full plan: verified hard facts, judging, field census summary, kit mechanics, blockers, Phase 2 direction |
+| `IDEATION.md` | Phase 2: one proposal (Rowlock architecture) grounded in the referee source — levers, ordering, draft team, experiment ladder, owner decisions |
 | `HACKATHON-FACTS.md` | Live DoraHacks census (2026-12-01): title, organiser, prizes, timeline, submission requirements, rules, judging rubric |
 | `FIELD-CENSUS.md` | The 3 submitted BUIDLs studied from their own repos: Quankzx (benchmark), jakalijey, Ranjeet2063 — architectures and claimed scores |
 | `STARTER-KIT.md` | Kit mechanics read from the template repo: generator universe (31 vendors, 8 categories, corruption rates), scoring, stage types, documented traps |
