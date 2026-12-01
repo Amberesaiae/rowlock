@@ -22,5 +22,5 @@ Examples, before -> after:
 "" -> ""
 "auto-pay" -> "auto-pay"
 
-Reply with only a JSON array with one object per row, in order, holding the row's id and its clean note:
-[{"id": "<the row's id>", "note": "<note from the list>"}]
+Reply on one line with only a JSON array: one object per row with exactly two keys, "id" and "note". Do this for every row, also when the note is already correct. Never copy the other columns.
+For one row with id X7 the whole reply is: [{"id": "X7", "note": "monthly"}]
