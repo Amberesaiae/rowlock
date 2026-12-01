@@ -97,6 +97,7 @@ Fights (cards in `research/cards/`):
 | 06 | Rowlock v5 (vendor dedup buckets) | 777 / 50 | **98.8%** | 69.4% | +29.4 | 85/85 fixed, all columns 100%, 0 dups kept. 1 broken: a typo copy "Calbe Depot" read as Desk Depot (fixed since) |
 | 07 | Rowlock v6 (typo-hardened vendor) | 31337 / 50 | **100.0%** | 62.1% | +37.9 | every column 100%, 0 broken, 0 dups/junk, 0 stock timeouts. Team 1766 s vs stock 828 s |
 | 08 | **Rowlock final** (junk fix, dedup after vendor, short note replies) | 2026 / 50 | **97.1%** | 29.4% | +67.7 | 99/102, 0 broken; the 3 misses are all blanked notes (unrecoverable) = 100% of recoverable cells. Team 1668 s vs stock 948 s |
+| 09 | **SUBMISSION card** (upstream clone, default .env) | 12345 / 50 | **100.0%** | 30.9% | +69.1 | 81/81, 0 broken, 0 stock timeouts. `make check-card`: **PASS**. Team sha `d180b236140d` |
 
 Dev cards 04–06 ran with `TIMEOUT_SECONDS=300` so stock didn't time out on this CPU. Submit a card made with the defaults.
 
