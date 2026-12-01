@@ -95,6 +95,8 @@ Fights (cards in `research/cards/`):
 | 04 | Rowlock v3 | 20261120 / 50 | **97.7%** | 34.1% | +63.6 | DEV ONLY: stock had 2 timeouts on this CPU, and the vendor prompt was edited mid-run. Misses: 1 blanked note (unrecoverable), 1 September→October (fixed since) |
 | 05 | Rowlock v4 (category dedup buckets) | 777 / 50 | 96.5% | 67.1% | +29.4 | every output cell right, but 3 duplicates kept in a 12-row office bucket. Led to vendor buckets |
 | 06 | Rowlock v5 (vendor dedup buckets) | 777 / 50 | **98.8%** | 69.4% | +29.4 | 85/85 fixed, all columns 100%, 0 dups kept. 1 broken: a typo copy "Calbe Depot" read as Desk Depot (fixed since) |
+| 07 | Rowlock v6 (typo-hardened vendor) | 31337 / 50 | **100.0%** | 62.1% | +37.9 | every column 100%, 0 broken, 0 dups/junk, 0 stock timeouts. Team 1766 s vs stock 828 s |
+| 08 | **Rowlock final** (junk fix, dedup after vendor, short note replies) | 2026 / 50 | **97.1%** | 29.4% | +67.7 | 99/102, 0 broken; the 3 misses are all blanked notes (unrecoverable) = 100% of recoverable cells. Team 1668 s vs stock 948 s |
 
 Dev cards 04–06 ran with `TIMEOUT_SECONDS=300` so stock didn't time out on this CPU. Submit a card made with the defaults.
 
@@ -111,7 +113,8 @@ Stage bench (`research/bench_stage.py`: one stage, scored like the referee, agai
 | amount b1 | 168 edge rows | 168/168 |
 | vendor b1 / b5 | 168 edge rows | 168/168 / 160/168 (batch 5 bleeds values across rows) |
 | category b1 / b5 | 168 edge rows, vendors clean as in the pipeline | 168/168 / 160/168 |
-| note b1 | 168 edge rows | 156/168, all 12 misses are blanked notes (unrecoverable) |
+| note b1 | 168 edge rows | 156/168, all 12 misses are blanked notes (unrecoverable). Short-reply version (adopted): same accuracy, 27 vs 48 tok/row |
+| category short-reply variant | 168 edge rows | 167/168 twice (leaves a synonym unchanged): NOT adopted; kept the 168/168 prompt |
 | dedup by category / by vendor | 7 datasets, 37 duplicate ids | 15/19 (misses in 10+ row buckets) / 37/37 |
 | vendor typos (adjacent-letter swaps of every vendor) | 93 + 93 fresh | before the confusable-pair rule: 88/93; after: 92/93 and 93/93 |
 
