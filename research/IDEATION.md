@@ -2,6 +2,12 @@
 Written 2026-12-01 after reading the referee source in this repo (`fightnight/`, read only, nothing run or edited).
 Status: **proposal for the owner's call.** Nothing built, no fight run. Phase 1 facts live in `PLAN.md`.
 
+> **Status (2026-12-01, after building and measuring): partly superseded.** The final team differs from this
+> proposal in three measured ways: (1) the clean-date gate (idea B) was dropped, because its no-op `hold` stage echoed
+> full rows and cost more than fixing every date; (2) dedup buckets by cleaned **vendor** (31 tiny buckets), not
+> category, because 10+ row buckets missed 4 of 19 duplicates; (3) every specialist runs one row per request, because
+> batch 5 bled values across rows. See `research/HANDOFF.md` §5 and `team.yml` for what actually ships.
+
 ## 0. The pitch in one breath
 
 **Rowlock — one row at a time, every column locked.** Six single-column specialists on one

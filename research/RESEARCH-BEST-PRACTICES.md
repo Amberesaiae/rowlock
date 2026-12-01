@@ -61,6 +61,8 @@ Four findings matter for a 3B model:
 
 ## 4. What was measured here (cloud box: 4-core Xeon, 15 GB, no GPU)
 
+*Early results only. The complete, current table (cards 01–08 and every stage bench) is in `research/HANDOFF.md` §5.*
+
 | Run | Ours | Stock | Notes |
 |---|---|---|---|
 | Starter team, seed 12345, 20 rows | 66.7% | 47.2% | vendor 28.6%, category 40% |
