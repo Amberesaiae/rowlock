@@ -33,6 +33,8 @@ Desk Depot
 Print Hub
 Cable Depot
 
+Casing is part of the answer. A vendor in ALL CAPITALS, all lowercase or sWAPPED case is wrong and must be rewritten in the exact casing of the list, for every row of the batch.
+
 The messy vendor may be in the wrong case (UPPER, lower, or sWAPPED), have extra spaces or a tab, or have two neighbouring letters swapped. Find the one name from the list it is, and copy that name exactly, letter for letter. Your answer must be written exactly as it appears in the list: never return the messy spelling or casing unchanged.
 
 Examples, before -> after:
@@ -43,6 +45,8 @@ Examples, before -> after:
 "Tcao Lane" -> "Taco Lane"
 "Riverside Lotfs" -> "Riverside Lofts"
 "RIVERSIDE THEATER   " -> "Riverside Theater"
+"SUNRISE DINER" -> "Sunrise Diner"
+"clear vision optics" -> "Clear Vision Optics"
 "Desk Depot" -> "Desk Depot"
 
 Reply with only a JSON array with one object per row, in order, holding the row's id and its vendor name from the list:
