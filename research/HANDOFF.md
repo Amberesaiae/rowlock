@@ -38,6 +38,22 @@ Gotchas we hit, worth a line each in the friction log:
 
 ## 3. What to run (the stress test)
 
+**Make the submission card from an upstream clone, not from this repo (check-card blocker, see `research/AUDIT.md`).**
+This repo was created with "Use this template", so its history starts at its own commit `403bb09`. Cards made here
+record that as the referee commit, and the organisers' `check-card` (run in their clone of
+`mozilla-ai/otari-fight-night`) fails with "referee commit ... is not on origin/main", although the referee files
+are byte-identical. Do this instead:
+
+```bash
+git clone https://github.com/mozilla-ai/otari-fight-night.git fn-upstream && cd fn-upstream
+cp ../rowlock/team.yml . && cp ../rowlock/prompts/*.md prompts/
+make up && SEED=<pick> make fight          # default .env: ROWS=50 PRESET=medium TIMEOUT_SECONDS=120
+make check-card CARD=fight-card.json      # must PASS (this clone's origin/main is upstream main)
+```
+The team sha on that card covers team.yml plus the prompts only, so it matches this repo's files.
+Copy the card back into this repo's `SUBMISSION.md` §1. Also worth asking the organisers on Discord whether template-made
+repos are expected to hit this.
+
 **Before anything:** `git pull` and confirm `team.yml` matches `python3 research/gen_team.py`. Make the submission
 card with the default `.env` (`TIMEOUT_SECONDS=120`) on a machine where stock shows 0 failed requests, then run
 `make check-card CARD=fight-card.json`. It must PASS. **Never edit a prompt while a fight is running:** prompts are
